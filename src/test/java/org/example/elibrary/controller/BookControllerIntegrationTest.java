@@ -111,9 +111,28 @@ class BookControllerIntegrationTest {
                         .param("author", "Bloch")
                         .param("isbn", "9780134685991"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value("Effective Java"))
-                .andExpect(jsonPath("$[0].isbn").value("9780134685991"))
-                .andExpect(jsonPath("$[1]").doesNotExist());
+                .andExpect(jsonPath("$.content[0].title").value("Effective Java"))
+                .andExpect(jsonPath("$.content[0].isbn").value("9780134685991"))
+                .andExpect(jsonPath("$.content[1]").doesNotExist())
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void getAllBooks_withPageAndSize_returnsRequestedPage() throws Exception {
+        bookRepository.save(book("Effective Java", "Joshua Bloch", "9780134685991", 2018, 3, 3));
+        bookRepository.save(book("Clean Code", "Robert Martin", "9780132350884", 2008, 2, 2));
+        bookRepository.save(book("Domain-Driven Design", "Eric Evans", "9780321125217", 2003, 1, 1));
+
+        mockMvc.perform(get("/api/books")
+                        .param("page", "0")
+                        .param("size", "2")
+                        .param("sort", "title,asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("Clean Code"))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(3));
     }
 
     @Test

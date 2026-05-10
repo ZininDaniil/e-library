@@ -2,6 +2,7 @@ package org.example.elibrary.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -61,6 +62,15 @@ public class GlobalExceptionHandler {
         problemDetail.setTitle("Validation failed");
         problemDetail.setDetail("Request contains invalid fields.");
         problemDetail.setProperty("errors", errors);
+        return problemDetail;
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ProblemDetail handleInvalidSortProperty(PropertyReferenceException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problemDetail.setTitle("Invalid sort property");
+        problemDetail.setDetail("Field '" + ex.getPropertyName() + "' cannot be used for sorting.");
         return problemDetail;
     }
 }

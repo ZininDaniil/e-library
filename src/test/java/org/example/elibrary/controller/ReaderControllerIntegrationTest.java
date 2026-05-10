@@ -99,6 +99,32 @@ class ReaderControllerIntegrationTest {
     }
 
     @Test
+    void getAllReaders_withPageAndSize_returnsRequestedPage() throws Exception {
+        readerRepository.save(reader("Ivan", "Petrov", "ivan@example.com", "+79990000000"));
+        readerRepository.save(reader("Anna", "Ivanova", "anna@example.com", "+78880000000"));
+        readerRepository.save(reader("Petr", "Sidorov", "petr@example.com", "+77770000000"));
+
+        mockMvc.perform(get("/api/readers")
+                        .param("page", "0")
+                        .param("size", "2")
+                        .param("sort", "firstName,asc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].firstName").value("Anna"))
+                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(3));
+    }
+
+    @Test
+    void getAllReaders_withInvalidSortProperty_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/readers")
+                        .param("sort", "[\"email\"]"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid sort property"));
+    }
+
+    @Test
     void deleteReader_whenReaderDoesNotExist_returnsNotFound() throws Exception {
         mockMvc.perform(delete("/api/readers/999"))
                 .andExpect(status().isNotFound())

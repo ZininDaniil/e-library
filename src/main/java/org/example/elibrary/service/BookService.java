@@ -11,9 +11,9 @@ import org.example.elibrary.model.BookResponse;
 import org.example.elibrary.model.BookUpdateRequest;
 import org.example.elibrary.repository.BookRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -22,11 +22,9 @@ public class BookService {
     private final BookRepository bookRepository;
     private final BookMapper bookMapper;
 
-    public List<BookResponse> getAllBooks() {
-        return bookRepository.findAll()
-                .stream()
-                .map(bookMapper::entityToResponse)
-                .toList();
+    public Page<BookResponse> getAllBooks(Pageable pageable) {
+        return bookRepository.findAll(pageable)
+                .map(bookMapper::entityToResponse);
     }
 
     public BookResponse getBookById(Long id) {
@@ -82,11 +80,9 @@ public class BookService {
         bookRepository.deleteById(id);
     }
 
-    public List<BookResponse> searchBooks(String title, String author, String isbn) {
-        return bookRepository.findAllByTitleAndAuthor(title, author, normalizeIsbn(isbn))
-                .stream()
-                .map(bookMapper::entityToResponse)
-                .toList();
+    public Page<BookResponse> searchBooks(String title, String author, String isbn, Pageable pageable) {
+        return bookRepository.findAllByTitleAndAuthor(title, author, normalizeIsbn(isbn), pageable)
+                .map(bookMapper::entityToResponse);
     }
 
     private String normalizeIsbn(String isbn) {

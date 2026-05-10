@@ -112,8 +112,9 @@ class LoanControllerIntegrationTest {
 
         mockMvc.perform(get("/api/loans/reader/{readerId}", firstReader.getId()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].readerId").value(firstReader.getId()))
-                .andExpect(jsonPath("$[1]").doesNotExist());
+                .andExpect(jsonPath("$.content[0].readerId").value(firstReader.getId()))
+                .andExpect(jsonPath("$.content[1]").doesNotExist())
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test
@@ -125,8 +126,9 @@ class LoanControllerIntegrationTest {
 
         mockMvc.perform(get("/api/loans/overdue"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].status").value("OVERDUE"))
-                .andExpect(jsonPath("$[1]").doesNotExist());
+                .andExpect(jsonPath("$.content[0].status").value("OVERDUE"))
+                .andExpect(jsonPath("$.content[1]").doesNotExist())
+                .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     private Book book(Integer totalCopies, Integer availableCopies) {

@@ -7,9 +7,9 @@ import org.example.elibrary.model.ReaderCreateRequest;
 import org.example.elibrary.model.ReaderResponse;
 import org.example.elibrary.model.ReaderUpdateRequest;
 import org.example.elibrary.service.ReaderService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/readers")
@@ -20,8 +20,8 @@ public class ReaderController {
 
     @GetMapping
     @Operation(summary = "Get all readers")
-    public List<ReaderResponse> getAllReaders() {
-        return readerService.getAllReaders();
+    public Page<ReaderResponse> getAllReaders(Pageable pageable) {
+        return readerService.getAllReaders(pageable);
     }
 
     @GetMapping("/{id}")

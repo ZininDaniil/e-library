@@ -15,11 +15,12 @@ import org.example.elibrary.model.LoanStatus;
 import org.example.elibrary.repository.BookRepository;
 import org.example.elibrary.repository.LoanRepository;
 import org.example.elibrary.repository.ReaderRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -72,17 +73,13 @@ public class LoanService {
         return loanMapper.entityToResponse(loanRepository.save(loan));
     }
 
-    public List<LoanResponse> getAllOverdueBooks() {
-        return loanRepository.findAllByStatus(LoanStatus.OVERDUE)
-                .stream()
-                .map(loanMapper::entityToResponse)
-                .toList();
+    public Page<LoanResponse> getAllOverdueBooks(Pageable pageable) {
+        return loanRepository.findAllByStatus(LoanStatus.OVERDUE, pageable)
+                .map(loanMapper::entityToResponse);
     }
 
-    public List<LoanResponse> getReaderHistory(Long readerId) {
-        return loanRepository.findAllByReaderId(readerId)
-                .stream()
-                .map(loanMapper::entityToResponse)
-                .toList();
+    public Page<LoanResponse> getReaderHistory(Long readerId, Pageable pageable) {
+        return loanRepository.findAllByReaderId(readerId, pageable)
+                .map(loanMapper::entityToResponse);
     }
 }

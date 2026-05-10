@@ -6,9 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.example.elibrary.model.LoanRequest;
 import org.example.elibrary.model.LoanResponse;
 import org.example.elibrary.service.LoanService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/loans")
@@ -35,15 +35,16 @@ public class LoanController {
 
     @GetMapping("/reader/{readerId}")
     @Operation(summary = "Get reader history")
-    public List<LoanResponse> getReaderHistory(
-            @PathVariable("readerId") Long readerId
+    public Page<LoanResponse> getReaderHistory(
+            @PathVariable("readerId") Long readerId,
+            Pageable pageable
     ) {
-        return loanService.getReaderHistory(readerId);
+        return loanService.getReaderHistory(readerId, pageable);
     }
 
     @GetMapping("/overdue")
     @Operation(summary = "Get all overdue books")
-    public List<LoanResponse> getAllOverdueBooks() {
-        return loanService.getAllOverdueBooks();
+    public Page<LoanResponse> getAllOverdueBooks(Pageable pageable) {
+        return loanService.getAllOverdueBooks(pageable);
     }
 }

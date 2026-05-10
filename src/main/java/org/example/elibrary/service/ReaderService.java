@@ -8,9 +8,9 @@ import org.example.elibrary.model.ReaderCreateRequest;
 import org.example.elibrary.model.ReaderResponse;
 import org.example.elibrary.model.ReaderUpdateRequest;
 import org.example.elibrary.repository.ReaderRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -19,11 +19,9 @@ public class ReaderService {
     private final ReaderRepository readerRepository;
     private final ReaderMapper readerMapper;
 
-    public List<ReaderResponse> getAllReaders() {
-        return readerRepository.findAll()
-                .stream()
-                .map(readerMapper::entityToResponse)
-                .toList();
+    public Page<ReaderResponse> getAllReaders(Pageable pageable) {
+        return readerRepository.findAll(pageable)
+                .map(readerMapper::entityToResponse);
     }
 
     public ReaderResponse getReaderById(Long id) {

@@ -7,9 +7,9 @@ import org.example.elibrary.model.BookCreateRequest;
 import org.example.elibrary.model.BookResponse;
 import org.example.elibrary.model.BookUpdateRequest;
 import org.example.elibrary.service.BookService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/books")
@@ -20,8 +20,8 @@ public class BookController {
 
     @GetMapping
     @Operation(summary = "Get all books")
-    public List<BookResponse> getAllBooks() {
-        return bookService.getAllBooks();
+    public Page<BookResponse> getAllBooks(Pageable pageable) {
+        return bookService.getAllBooks(pageable);
     }
 
     @GetMapping("/{id}")
@@ -59,11 +59,12 @@ public class BookController {
 
     @GetMapping("/search")
     @Operation(summary = "Search for a book by title and author")
-    public List<BookResponse> searchBooks(
+    public Page<BookResponse> searchBooks(
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String author,
-            @RequestParam(required = false) String isbn
+            @RequestParam(required = false) String isbn,
+            Pageable pageable
     ) {
-        return bookService.searchBooks(title, author, isbn);
+        return bookService.searchBooks(title, author, isbn, pageable);
     }
 }
